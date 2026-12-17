@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ayo Wudhu & Sholat</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e4f4f1;--card:#fff;--ink:#12403f;--soft:#4d7674;--main:#0e7c74;--on:#fff;--gold:#ffc533;--bad:#d9483b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c2a2b;--card:#154042;--ink:#eafaf6;--soft:#a7cbc6;--main:#4fd1c0;--on:#06201f}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.35 'Baloo 2',system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:16px}
+h1{font-size:2.1rem;line-height:1.1;margin:8px 0}
+h2{margin:6px 0;font-size:1.4rem}
+p{color:var(--soft);margin:6px 0 14px}
+button{font:700 1rem 'Baloo 2',system-ui,sans-serif;border:0;border-radius:20px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 5px 0 #0003}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+button:focus-visible{outline:4px solid var(--gold)}
+.dome{width:150px;height:110px;margin:8px auto;display:block}
+.menu{display:block;width:100%;padding:18px;margin:14px 0;font-size:1.35rem}
+.bar{display:flex;justify-content:space-between;gap:8px}
+.bar button{padding:8px 14px}
+.dots{display:flex;gap:4px;margin:14px 0}
+.dots i{flex:1;height:10px;border-radius:5px;background:var(--card)}
+.dots i.on{background:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{padding:10px 6px;min-height:138px;line-height:1.15}
+.pick .pic{display:block}
+svg.art{display:block;width:100%;max-width:132px;margin:0 auto 6px}
+.menu svg.art{max-width:110px}
+.ok{background:var(--gold);color:#3a2a00}
+.no{background:var(--bad);color:#fff;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.no{animation:none}}
+#msg{min-height:2.7em;margin-top:14px;font-weight:700}
+ol{text-align:left;background:var(--card);border-radius:20px;padding:14px 14px 14px 40px}
+.stars{font-size:3.4rem;color:var(--gold)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#dff3ff"/><stop offset="1" stop-color="#fff1d6"/></linearGradient><radialGradient id="skin" cx=".4" cy=".35" r=".8"><stop stop-color="#ffd5ae"/><stop offset="1" stop-color="#eaae80"/></radialGradient><linearGradient id="koko" x2="0" y2="1"><stop stop-color="#2bb5a6"/><stop offset="1" stop-color="#15786e"/></linearGradient></defs></svg>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const SK='#f4c095',TE='#1f9e91',SR='#34508f';
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const L=(d,c,w)=>[['#0003',w+2],[c,w]].map(([k,n])=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+const art=s=>`<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="18" fill="url(#bg)"/>${s}</svg>`;
+function head(x,y,s,o={}){const d=o.dx||0;return `<g transform="translate(${x} ${y}) scale(${s})">`+
+E(-21,2,5,7,SK)+E(21,2,5,7,SK)+E(0,0,21,22,'url(#skin)')+
+P('M-21-2Q-22-26 0-25Q22-26 21-2Q12-16-8-12Q-17-10-21-2Z','#33231c')+
+(o.bare?'':P('M-18-15L-17-29Q0-35 17-29L18-15Q0-22-18-15Z','#22303f')+'<path d="M-17-20Q0-26 17-20" fill="none" stroke="#e8b73a" stroke-width="2"/>')+
+[-8,8].map(e=>o.closed?`<path d="M${e-4+d} 1q4 4 8 0" fill="none" stroke="#33231c" stroke-width="2"/>`:E(e+d,1,3,3.8,'#2b1c16')+E(e+d+1,-.5,1,1,'#fff')).join('')+
+`<path d="M${d-12}-7q4-3 8 0M${d+4}-7q4-3 8 0M${d-1} 4q-2 5 2 5" fill="none" stroke="#8a5a3b" stroke-width="1.6"/>`+
+E(-13+d,9,o.puff?6:4,o.puff?5:2.5,'#f08a7a88')+E(13+d,9,o.puff?6:4,o.puff?5:2.5,'#f08a7a88')+
+(o.puff?E(d,14,3,3,'#a4483f'):P(`M${d-7} 12q7 9 14 0q-7 3-14 0Z`,'#a4483f'))+'</g>'}
+const hand=(x,y,r=0,f=1,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${f*s} ${s})">${[-6,-2,2,6].map((a,n)=>L(`M${a} 0V${n==0||n==3?-10:-13}`,SK,4)).join('')}${L('M-6 7L-13 0',SK,5)}<rect x="-8.5" y="-3" width="17" height="15" rx="7" fill="${SK}"/></g>`;
+const arm=(a,b)=>L(a,TE,16)+L(b,SK,11);
+const bust=(o,x=60,y=56,s=1.2)=>P(`M${x-38} 120Q${x-36} 82 ${x} 82Q${x+36} 82 ${x+38} 120Z`,'url(#koko)')+L(`M${x} ${y+20}V${y+30}`,SK,12)+L(`M${x-9} 84L${x} 92L${x+9} 84M${x} 92V120`,'#e8f7f4',2)+head(x,y,s,o);
+const tap=L('M0 18H42Q52 18 52 32','#a9b8c4',10)+L('M28 16V6M20 6H36','#8797a5',4)+L('M4 15H40','#fff8',2);
+const water=(y,x=52)=>L(`M${x} 38Q${x+3} ${(y+38)/2} ${x} ${y}`,'#6cc9f2',5);
+const drops=(...p)=>p.map(([x,y])=>P(`M${x} ${y}q6 8 0 10q-6-2 0-10`,'#3fb2e8')).join('');
+const W=[
+art(bust({},42,62,1)+hand(33,104,25)+hand(53,104,-25,-1)+'<rect x="56" y="5" width="60" height="28" rx="13" fill="#fff"/><text x="86" y="24" text-anchor="middle" font-size="13" fill="#0e5c56">بِسْمِ اللّٰه</text>'),
+art(tap+water(74)+arm('M10 130L28 104','M28 104L44 88')+arm('M110 130L92 104','M92 104L68 90')+hand(50,80,55)+hand(62,84,-55,-1)+drops([40,96],[66,104],[76,68])),
+art(bust({puff:1})+arm('M112 128L100 108','M100 108L80 88')+hand(73,83,-55)+E(68,76,9,3,'#6cc9f2')+drops([42,80],[52,88])),
+art(bust({closed:1})+arm('M112 128L102 106','M102 106L80 80')+hand(73,73,-60)+drops([56,74],[64,82],[48,80])),
+art(bust({closed:1})+arm('M10 130L18 108','M18 108L28 82')+arm('M110 130L102 108','M102 108L92 82')+hand(32,70,12)+hand(88,70,-12,-1)+drops([20,34],[96,30],[50,92],[70,94],[14,52],[104,54])),
+art(tap+water(66)+arm('M130 96L104 86','M104 86L30 70')+hand(24,68,-78)+arm('M96 132L90 110','M90 110L78 90')+hand(73,80,-25)+drops([40,82],[56,88],[66,56])),
+art(bust({bare:1,closed:1},60,62)+arm('M14 130L12 96','M12 96L32 40')+arm('M106 130L108 96','M108 96L88 40')+hand(41,31,55)+hand(79,31,-55,-1)+drops([60,12],[22,22])),
+art(bust({bare:1})+arm('M8 130L10 108','M10 108L22 78')+arm('M112 130L110 108','M110 108L98 78')+hand(27,66,20)+hand(93,66,-20,-1)+drops([12,42],[104,42])),
+art(tap+water(90)+L('M104 26L84 66',SR,24)+L('M84 66L64 96',SK,15)+P('M70 90Q72 110 54 110L24 110Q12 106 20 98Q32 96 46 94Q54 82 66 86Z',SK)+L('M22 104h7M31 103v7','#c98a62',1.5)+arm('M132 122L112 114','M112 114L86 104')+hand(75,100,-80)+drops([36,82],[68,72],[18,86])),
+art(bust({},60,50,1.15)+arm('M18 130L24 114','M24 114L36 102')+arm('M102 130L96 114','M96 114L84 102')+hand(40,94,-8,1,1.2)+hand(80,94,8,-1,1.2)+drops([14,20],[104,28]))];
+const mat=P('M10 104H110L119 118H1Z','#b23a48')+L('M12 114H108','#e8b73a',2);
+const legs=P('M45 74H75L81 108H39Z',SR)+L('M60 82V107M43 92H77','#fff3',2)+E(49,110,7,3.5,SK)+E(71,110,7,3.5,SK);
+const torso=P('M43 49Q60 41 77 49L76 79H44Z','url(#koko)')+L('M54 46L60 52L66 46M60 52V70','#e8f7f4',1.5);
+const h=(x,y)=>E(x,y,5,5.5,SK);
+const stand=(a,extra)=>art(mat+legs+torso+a+head(60,31,.68)+extra);
+const down=L('M46 52L38 76',TE,9)+L('M74 52L82 76',TE,9);
+const prof=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})">`+E(0,0,13,13.5,'url(#skin)')+E(13,2,3,2.5,SK)+P('M-13 2Q-16-14 2-13Q-6-6-6 4Z','#33231c')+E(-3,2,3,4,'#dc9d73')+E(6,-1,1.8,2.3,'#2b1c16')+L('M6 7h5','#a4483f',1.2)+P('M-13-6L-11-17Q1-21 11-16L13-7Q0-12-13-6Z','#22303f')+'</g>';
+const sit=mat+E(32,108,9,4,SK)+L('M48 92L82 100L40 105',SR,16)+L('M48 86V58',TE,21)+L('M50 46V54',SK,9)+prof(51,36)+L('M48 60L52 80L72 90',TE,9)+h(76,92);
+const sujud=art(mat+E(25,105,6,4,SK)+L('M30 104L58 102L45 76',SR,16)+L('M46 76L76 91',TE,20)+prof(92,97,30)+L('M72 90L70 104L86 109',TE,8)+h(90,109));
+const T=[
+stand(down,h(38,80)+h(82,80)+'<rect x="91" y="12" width="20" height="20" fill="#1b1b1f"/><path d="M91 18h20" stroke="#e8b73a" stroke-width="3"/>'),
+stand(L('M46 53L29 66L32 44',TE,9)+L('M74 53L91 66L88 44',TE,9),hand(32,37,0,1,.75)+hand(88,37,0,-1,.75)),
+stand(L('M46 52L37 69L62 66',TE,9)+L('M74 52L83 69L58 70',TE,9),h(64,66)+h(56,69)),
+art(mat+E(50,108,9,4,SK)+L('M42 66L45 104',SR,18)+L('M42 64L76 61',TE,21)+prof(92,62,8)+L('M72 64L50 82',TE,9)+h(48,84)),
+stand(down,h(38,80)+h(82,80)+L('M18 72V40M11 49L18 40L25 49','#e8a200',4)),
+sujud,art(sit),sujud,
+art(sit+L('M77 91L90 85',SK,4)+'<circle cx="91" cy="84" r="7" fill="none" stroke="#e8a200" stroke-width="2.5"/>'),
+art(mat+E(60,98,40,13,SR)+P('M43 58Q60 50 77 58L78 98H42Z','url(#koko)')+L('M46 62L40 82L47 92',TE,9)+L('M74 62L80 82L73 92',TE,9)+h(48,95)+h(72,95)+head(60,39,.72,{dx:8})+L('M80 18Q101 24 99 46M92 39L99 47L105 38','#e8a200',3.5))];
+const games={
+wudhu:{title:'Urutan Wudhu',steps:[
+['Baca Bismillah',W[0],'Awali dengan menyebut nama Allah.'],
+['Cuci telapak tangan',W[1],'Bersihkan sampai sela jari, 3 kali.'],
+['Berkumur',W[2],'Kumur-kumur 3 kali.'],
+['Bersihkan hidung',W[3],'Hirup air sedikit lalu keluarkan, 3 kali.'],
+['Niat dan basuh muka',W[4],'Niat di hati saat air mengenai wajah. 3 kali.'],
+['Basuh tangan sampai siku',W[5],'Kanan dulu, lalu kiri, 3 kali.'],
+['Usap kepala',W[6],'Usap dengan air.'],
+['Usap telinga',W[7],'Bagian luar dan dalam.'],
+['Basuh kaki',W[8],'Sampai mata kaki, kanan dulu.'],
+['Doa setelah wudhu',W[9],'Angkat tangan dan berdoa.']]},
+sholat:{title:'Urutan Sholat',steps:[
+['Berdiri menghadap kiblat',T[0],'Berdiri tegak, siapkan hati dan niat.'],
+['Takbiratul ihram',T[1],'Angkat tangan, ucapkan Allahu Akbar.'],
+['Membaca Al-Fatihah',T[2],'Tangan bersedekap.'],
+['Rukuk',T[3],'Punggung rata, tangan di lutut.'],
+["I'tidal",T[4],'Bangun dari rukuk, berdiri tegak.'],
+['Sujud',T[5],'Sujud pertama.'],
+['Duduk di antara dua sujud',T[6],'Duduk tenang dan berdoa.'],
+['Sujud',T[7],'Sujud kedua.'],
+['Tasyahud akhir',T[8],'Telunjuk menunjuk saat syahadat.'],
+['Salam',T[9],'Menoleh ke kanan, lalu ke kiri.']]}
+};
+let g,i,miss,lock,sound=true,ac;
+const mix=a=>{for(let k=a.length-1;k>0;k--){const r=Math.random()*(k+1)|0;[a[k],a[r]]=[a[r],a[k]]}return a};
+function say(t){if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function beep(f){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.12;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
+const best=k=>{try{return +localStorage.getItem('b-'+k)||0}catch(e){return 0}};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function home(){
+app.innerHTML=`<svg class="dome" viewBox="0 0 150 110" aria-hidden="true"><path fill="var(--main)" d="M35 70Q30 40 75 18Q120 40 115 70ZM25 70H125V108H88V92Q75 70 62 92V108H25ZM8 40L16 24L24 40V108H8ZM126 40L134 24L142 40V108H126Z"/><circle cx="75" cy="9" r="6" fill="var(--gold)"/></svg>
+<h1>Ayo Wudhu & Sholat</h1><p>Ketuk gambar sesuai urutannya.</p>`+
+Object.entries(games).map(([k,v])=>`<button class="menu" data-g="${k}">${v.steps[k=='wudhu'?4:1][1]}<br>${v.title}<br><small>${stars(best(k))}</small></button>`).join('');
+app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;i=0;miss=0;play()});
+}
+function play(){
+lock=false;
+const s=games[g].steps;
+if(i>=s.length)return win();
+const need=s[i];
+const others=mix(s.slice(i+1).filter((x,n,a)=>x[0]!=need[0]&&a.findIndex(y=>y[0]==x[0])==n)).slice(0,3);
+const opts=mix([need,...others]);
+app.innerHTML=`<div class="bar"><button id="back">Kembali</button><button id="snd">${sound?'Suara':'Senyap'}</button></div>
+<div class="dots">${s.map((x,n)=>`<i class="${n<i?'on':''}"></i>`).join('')}</div>
+<h2>${i?'Setelah '+s[i-1][0]+', apa?':'Apa yang pertama?'}</h2>
+<div class="grid">${opts.map((o,n)=>`<button class="pick" data-n="${n}"><span class="pic">${o[1]}</span>${o[0]}</button>`).join('')}</div>
+<div id="msg" aria-live="polite">${i?s[i-1][2]:''}</div>`;
+document.getElementById('back').onclick=home;
+document.getElementById('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Suara':'Senyap'};
+app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
+if(lock)return;
+const o=opts[b.dataset.n];
+if(o[0]==need[0]){lock=true;b.className='pick ok';beep(880);say(need[0]);document.getElementById('msg').textContent='Benar! '+need[2];i++;const at=i,game=g;setTimeout(()=>{if(g==game&&i==at&&b.isConnected)play()},1600)}
+else{miss++;b.className='pick no';beep(180);document.getElementById('msg').textContent='Belum, coba pilih yang lain ya.'}
+});
+}
+function win(){
+const n=miss==0?3:miss<4?2:1;
+try{localStorage.setItem('b-'+g,Math.max(n,best(g)))}catch(e){}
+say('Masya Allah, hebat!');
+app.innerHTML=`<div class="stars">${stars(n)}</div><h1>Masya Allah, hebat!</h1><p>Ini urutan lengkapnya. Coba sebutkan bersama.</p>
+<ol>${games[g].steps.map(x=>`<li>${x[0]}</li>`).join('')}</ol>
+${g=='sholat'?'<p>Ini gerakan pokok untuk satu rakaat, ditutup tasyahud dan salam.</p>':''}
+<button class="menu" id="again">Main lagi</button><button class="menu" id="home">Pilih game lain</button>`;
+document.getElementById('again').onclick=()=>{i=0;miss=0;play()};
+document.getElementById('home').onclick=home;
+}
+home();
+</script>
+</body>
+</html>
